@@ -1,0 +1,78 @@
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+@using EventTrackerApp.Services
+@inject SessionState SessionState
+@rendermode InteractiveServer
+
+@* 5. Implementación de Formulario de Registro con Validación *@
+
+<h1 class="mb-4">Registro de Usuario</h1>
+
+@if (isRegistered)
+{
+    <div class="alert alert-success">
+        ¡Registro exitoso! Te has unido como <strong>@model.Name</strong>. Tu ID de sesión es <code>@SessionState.CurrentUserId</code>.
+    </div>
+    <a href="/" class="btn btn-info">Ver Eventos</a>
+}
+else
+{
+    <div class="card p-4 shadow-sm" style="max-width: 500px;">
+        <EditForm Model="@model" OnValidSubmit="@HandleValidSubmit" FormName="RegistrationForm">
+            <DataAnnotationsValidator />
+            
+            <div class="mb-3">
+                <label for="name" class="form-label">Nombre Completo</label>
+                <InputText id="name" class="form-control" @bind-Value="model.Name" />
+                <ValidationMessage For="@(() => model.Name)" class="text-danger" />
+            </div>
+            
+            <div class="mb-3">
+                <label for="email" class="form-label">Correo Electrónico</label>
+                <InputText id="email" class="form-control" @bind-Value="model.Email" />
+                <ValidationMessage For="@(() => model.Email)" class="text-danger" />
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <InputText id="password" type="password" class="form-control" @bind-Value="model.Password" />
+                <ValidationMessage For="@(() => model.Password)" class="text-danger" />
+            </div>
+            
+            @* 4. Optimización/Validación: Mensaje de error si la validación falla *@
+            <ValidationSummary class="alert alert-danger" /> 
+
+            <button type="submit" class="btn btn-success w-100">Registrarme</button>
+        </EditForm>
+    </div>
+}
+
+@code {
+    // Clase de modelo con Data Annotations para validación
+    public class RegistrationModel
+    {
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres.")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "El correo es obligatorio.")]
+        [EmailAddress(ErrorMessage = "El formato del correo electrónico no es válido.")]
+        public string Email { get; set; } = "";
+
+        // 4. Optimización: Regla de validación para contraseña más robusta
+        [Required(ErrorMessage = "La contraseña es obligatoria.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$", 
+            ErrorMessage = "La contraseña debe tener al menos 8 caracteres, incluyendo una mayúscula, una minúscula y un número.")]
+        public string Password { get; set; } = "";
+    }
+
+    private RegistrationModel model = new();
+    private bool isRegistered = false;
+
+    private void HandleValidSubmit()
+    {
+        // Lógica de registro real (ej. llamar al SessionState/API)
+        SessionState.RegisterUser(model.Name);
+        isRegistered = true;
+    }
+}

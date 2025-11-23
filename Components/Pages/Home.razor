@@ -1,0 +1,39 @@
+﻿@page "/"
+@using EventTrackerApp.Models
+@using EventTrackerApp.Services
+@inject SessionState SessionState
+@rendermode InteractiveServer
+
+<h1>Eventos Disponibles</h1>
+<p class="lead">Bienvenido. Usuario ID de Sesión: <code>@SessionState.CurrentUserId</code></p>
+
+@* 6. Implementación de Attendance Tracker *@
+<div class="d-flex flex-wrap gap-4">
+    @if (SessionState.Events.Any())
+    {
+        @foreach (var evt in SessionState.Events)
+        {
+            <EventCard Event="evt" OnAttendanceToggled="HandleAttendanceToggle" />
+        }
+    }
+    else
+    {
+        <p>No hay eventos programados en este momento.</p>
+    }
+</div>
+
+
+@code {
+    // 6. Lógica del Attendance Tracker
+    private void HandleAttendanceToggle(Event eventToToggle)
+    {
+        // El servicio SessionState maneja la lógica de actualizar la lista de eventos
+        // y de cambiar el contador de asistentes.
+        SessionState.ToggleAttendance(eventToToggle);
+        
+        // Dado que SessionState es un servicio (Inject), al cambiar su estado, 
+        // Blazor re-renderiza automáticamente los componentes que dependen de él 
+        // si se utiliza el método de 'StateHasChanged' o si el componente es interactivo
+        // y la actualización sucede en un método de evento (como este).
+    }
+}

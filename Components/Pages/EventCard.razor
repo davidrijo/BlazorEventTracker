@@ -1,0 +1,54 @@
+@using EventTrackerApp.Models
+
+@* 2. Componente Event Card con Two-Way Data Binding (Uso de Copilot) *@
+
+<div class="card shadow-sm mb-4 @(Event.IsUserAttending ? "border-success" : "border-info")" style="max-width: 400px;">
+    <div class="card-header bg-dark text-white">
+        <h5 class="card-title mb-0">@Event.Title</h5>
+    </div>
+    <div class="card-body">
+        <p class="card-text"><strong>Fecha:</strong> @Event.Date.ToShortDateString()</p>
+        <p class="card-text"><strong>Lugar:</strong> @Event.Location</p>
+        <p class="card-text"><strong>Asistentes:</strong> @Event.CurrentAttendees / @Event.MaxCapacity</p>
+
+        @if (Event.CurrentAttendees >= Event.MaxCapacity && !Event.IsUserAttending)
+        {
+            <div class="alert alert-warning p-2">¡Cupo Lleno!</div>
+        }
+        else
+        {
+            <button class="btn @(Event.IsUserAttending ? "btn-outline-danger" : "btn-primary") w-100"
+                    @onclick="ToggleAttendanceClicked">
+                @(Event.IsUserAttending ? "Cancelar Asistencia" : "Confirmar Asistencia")
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    // Parámetro para la data del evento (propiedad 'Event')
+    [Parameter]
+    public Event Event { get; set; } = new Event();
+
+    // EventCallback para Two-Way Data Binding (propiedad 'EventChanged')
+    // Blazor automáticamente enlaza la propiedad 'Event' y el callback 'EventChanged'
+    // cuando se usa la sintaxis @bind-Event="someVariable"
+    [Parameter]
+    public EventCallback<Event> EventChanged { get; set; }
+
+    // EventCallback para la acción de asistencia (propiedad 'OnAttendanceToggled')
+    [Parameter]
+    public EventCallback<Event> OnAttendanceToggled { get; set; }
+
+    private async Task ToggleAttendanceClicked()
+    {
+        // Notificar al componente padre que se ha cambiado la asistencia
+        // Esto forma parte del "Attendance Tracker" y "Two-way data binding"
+        await OnAttendanceToggled.InvokeAsync(Event);
+
+        // Opcionalmente, se podría invocar EventChanged si el componente hijo
+        // modificara la data directamente, pero en este caso el padre maneja
+        // la lógica del servicio SessionState.
+        // await EventChanged.InvokeAsync(Event);
+    }
+}
